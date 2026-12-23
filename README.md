@@ -120,6 +120,20 @@ Maven 打包 `war` 后部署到 Tomcat，或在 IDEA 中配置 Tomcat 运行（A
 - 本项目为个人在校期间的课程练习整理存档，**仅供学习交流**，请勿用于商业用途。
 - 补充的 `sql/huji.sql` 仅根据项目 Mapper 反推生成，字段长度/类型可能与原有库略有差异，如有原库请以原库为准。
 
+## ☕ 支持一下
+
+<p align="center">
+  <i>代码不易，如果这个项目帮到了你，欢迎请我喝杯咖啡、给我加个油 ⚡</i>
+</p>
+
+<p align="center">
+  <img src="./assets/reward-code.png" width="190" alt="微信赞赏码" />
+</p>
+
+<p align="center">
+  <sub>📱 微信扫一扫 · 金额随意 · 感谢每一份支持 💛</sub>
+</p>
+
 ---
 
 <div align="center"><sub>整理自早期课程练习 · 仓库维护：<a href="https://github.com/zcs44944">zcs44944</a></sub></div>
