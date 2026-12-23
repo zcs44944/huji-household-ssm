@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.demo.dao.OutmigrationMapper">
+
+    <resultMap id="BaseResultMap" type="com.demo.vo.Outmigration" >
+            <result column="id" property="id" />
+            <result column="outmigration_name" property="outmigrationName" />
+            <result column="outmigration_sex" property="outmigrationSex" />
+            <result column="outmigration_price" property="outmigrationPrice" />
+            <result column="outmigration_payway" property="outmigrationPayway" />
+            <result column="outmigration_handler" property="outmigrationHandler" />
+            <result column="outmigration_time" property="outmigrationTime" />
+            <result column="immigration_text" property="immigrationText" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        `id`,`outmigration_name`,`outmigration_sex`,`outmigration_price`,`outmigration_payway`,`outmigration_handler`,`outmigration_time`,`immigration_text`
+    </sql>
+
+    <!--新增-->
+    <insert id="doCreate" useGeneratedKeys="true" keyColumn="id" keyProperty="id" parameterType="com.demo.vo.Outmigration">
+        INSERT INTO `t_outmigration`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                    <if test ='id != null'>`id`,</if>
+                    <if test ='outmigrationName != null'>`outmigration_name`,</if>
+                    <if test ='outmigrationSex != null'>`outmigration_sex`,</if>
+                    <if test ='outmigrationPrice != null'>`outmigration_price`,</if>
+                    <if test ='outmigrationPayway != null'>`outmigration_payway`,</if>
+                    <if test ='outmigrationHandler != null'>`outmigration_handler`,</if>
+                    <if test ='outmigrationTime != null'>`outmigration_time`,</if>
+                    <if test ='immigrationText != null'>`immigration_text`</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                    <if test ='id != null'>#{id},</if>
+                    <if test ='outmigrationName != null'>#{outmigrationName},</if>
+                    <if test ='outmigrationSex != null'>#{outmigrationSex},</if>
+                    <if test ='outmigrationPrice != null'>#{outmigrationPrice},</if>
+                    <if test ='outmigrationPayway != null'>#{outmigrationPayway},</if>
+                    <if test ='outmigrationHandler != null'>#{outmigrationHandler},</if>
+                    <if test ='outmigrationTime != null'>#{outmigrationTime},</if>
+                    <if test ='immigrationText != null'>#{immigrationText}</if>
+        </trim>
+    </insert>
+
+    <!--批量删除-->
+    <delete id="doRemoveBatch" parameterType="java.util.Collection">
+        DELETE FROM `t_outmigration` WHERE `id` IN
+        <foreach collection="list" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--修改-->
+    <update id="doUpdate" parameterType="com.demo.vo.Outmigration">
+        UPDATE `t_outmigration`
+        <set>
+                <if test ='id != null'>`id` = #{id},</if>
+                <if test ='outmigrationName != null'>`outmigration_name` = #{outmigrationName},</if>
+                <if test ='outmigrationSex != null'>`outmigration_sex` = #{outmigrationSex},</if>
+                <if test ='outmigrationPrice != null'>`outmigration_price` = #{outmigrationPrice},</if>
+                <if test ='outmigrationPayway != null'>`outmigration_payway` = #{outmigrationPayway},</if>
+                <if test ='outmigrationHandler != null'>`outmigration_handler` = #{outmigrationHandler},</if>
+                <if test ='outmigrationTime != null'>`outmigration_time` = #{outmigrationTime},</if>
+                <if test ='immigrationText != null'>`immigration_text` = #{immigrationText}</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <!--获取-->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM `t_outmigration` WHERE `id` = #{id}
+    </select>
+
+    <!--列表-->
+    <select id="findAllSplit" parameterType="java.util.Map" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM `t_outmigration`
+        <where>
+            <if test="searchColumn != null and searchColumn != '' and keyword != null and keyword != ''">
+                ${searchColumn} LIKE CONCAT('%',#{keyword},'%')  AND
+            </if>
+            1=1
+        </where>
+        ORDER BY id ASC
+        <if test="startIndex != null and pageSize != null">
+            LIMIT #{startIndex},#{pageSize};
+        </if>
+    </select>
+    <!--数量-->
+    <select id="getAllCount" parameterType="java.util.Map" resultType="Integer">
+        SELECT COUNT(*) FROM `t_outmigration`
+        <where>
+            <if test="searchColumn != null and searchColumn != '' and keyword != null and keyword != ''">
+                ${searchColumn} LIKE CONCAT('%',#{keyword},'%')  AND
+            </if>
+            1=1
+        </where>
+    </select>
+</mapper>

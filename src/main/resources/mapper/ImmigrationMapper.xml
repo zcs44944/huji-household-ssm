@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.demo.dao.ImmigrationMapper">
+
+    <resultMap id="BaseResultMap" type="com.demo.vo.Immigration" >
+            <result column="id" property="id" />
+            <result column="immigration_name" property="immigrationName" />
+            <result column="immigration_no" property="immigrationNo" />
+            <result column="immigration_time" property="immigrationTime" />
+            <result column="immigration_text" property="immigrationText" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        `id`,`immigration_name`,`immigration_no`,`immigration_time`,`immigration_text`
+    </sql>
+
+    <!--新增-->
+    <insert id="doCreate" useGeneratedKeys="true" keyColumn="id" keyProperty="id" parameterType="com.demo.vo.Immigration">
+        INSERT INTO `t_immigration`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                    <if test ='id != null'>`id`,</if>
+                    <if test ='immigrationName != null'>`immigration_name`,</if>
+                    <if test ='immigrationNo != null'>`immigration_no`,</if>
+                    <if test ='immigrationTime != null'>`immigration_time`,</if>
+                    <if test ='immigrationText != null'>`immigration_text`</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                    <if test ='id != null'>#{id},</if>
+                    <if test ='immigrationName != null'>#{immigrationName},</if>
+                    <if test ='immigrationNo != null'>#{immigrationNo},</if>
+                    <if test ='immigrationTime != null'>#{immigrationTime},</if>
+                    <if test ='immigrationText != null'>#{immigrationText}</if>
+        </trim>
+    </insert>
+
+    <!--批量删除-->
+    <delete id="doRemoveBatch" parameterType="java.util.Collection">
+        DELETE FROM `t_immigration` WHERE `id` IN
+        <foreach collection="list" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--修改-->
+    <update id="doUpdate" parameterType="com.demo.vo.Immigration">
+        UPDATE `t_immigration`
+        <set>
+                <if test ='id != null'>`id` = #{id},</if>
+                <if test ='immigrationName != null'>`immigration_name` = #{immigrationName},</if>
+                <if test ='immigrationNo != null'>`immigration_no` = #{immigrationNo},</if>
+                <if test ='immigrationTime != null'>`immigration_time` = #{immigrationTime},</if>
+                <if test ='immigrationText != null'>`immigration_text` = #{immigrationText}</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <!--获取-->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM `t_immigration` WHERE `id` = #{id}
+    </select>
+
+    <!--列表-->
+    <select id="findAllSplit" parameterType="java.util.Map" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM `t_immigration`
+        <where>
+            <if test="searchColumn != null and searchColumn != '' and keyword != null and keyword != ''">
+                ${searchColumn} LIKE CONCAT('%',#{keyword},'%')  AND
+            </if>
+            1=1
+        </where>
+        ORDER BY id ASC
+        <if test="startIndex != null and pageSize != null">
+            LIMIT #{startIndex},#{pageSize};
+        </if>
+    </select>
+    <!--数量-->
+    <select id="getAllCount" parameterType="java.util.Map" resultType="Integer">
+        SELECT COUNT(*) FROM `t_immigration`
+        <where>
+            <if test="searchColumn != null and searchColumn != '' and keyword != null and keyword != ''">
+                ${searchColumn} LIKE CONCAT('%',#{keyword},'%')  AND
+            </if>
+            1=1
+        </where>
+    </select>
+</mapper>

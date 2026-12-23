@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.demo.dao.FeedbackMapper">
+
+    <resultMap id="BaseResultMap" type="com.demo.vo.Feedback" >
+            <result column="id" property="id" />
+            <result column="feedback_name" property="feedbackName" />
+            <result column="feedback_phone" property="feedbackPhone" />
+            <result column="feedback_title" property="feedbackTitle" />
+            <result column="feedback_text" property="feedbackText" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        `id`,`feedback_name`,`feedback_phone`,`feedback_title`,`feedback_text`
+    </sql>
+
+    <!--新增-->
+    <insert id="doCreate" useGeneratedKeys="true" keyColumn="id" keyProperty="id" parameterType="com.demo.vo.Feedback">
+        INSERT INTO `t_feedback`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                    <if test ='id != null'>`id`,</if>
+                    <if test ='feedbackName != null'>`feedback_name`,</if>
+                    <if test ='feedbackPhone != null'>`feedback_phone`,</if>
+                    <if test ='feedbackTitle != null'>`feedback_title`,</if>
+                    <if test ='feedbackText != null'>`feedback_text`</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                    <if test ='id != null'>#{id},</if>
+                    <if test ='feedbackName != null'>#{feedbackName},</if>
+                    <if test ='feedbackPhone != null'>#{feedbackPhone},</if>
+                    <if test ='feedbackTitle != null'>#{feedbackTitle},</if>
+                    <if test ='feedbackText != null'>#{feedbackText}</if>
+        </trim>
+    </insert>
+
+    <!--批量删除-->
+    <delete id="doRemoveBatch" parameterType="java.util.Collection">
+        DELETE FROM `t_feedback` WHERE `id` IN
+        <foreach collection="list" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--修改-->
+    <update id="doUpdate" parameterType="com.demo.vo.Feedback">
+        UPDATE `t_feedback`
+        <set>
+                <if test ='id != null'>`id` = #{id},</if>
+                <if test ='feedbackName != null'>`feedback_name` = #{feedbackName},</if>
+                <if test ='feedbackPhone != null'>`feedback_phone` = #{feedbackPhone},</if>
+                <if test ='feedbackTitle != null'>`feedback_title` = #{feedbackTitle},</if>
+                <if test ='feedbackText != null'>`feedback_text` = #{feedbackText}</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <!--获取-->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM `t_feedback` WHERE `id` = #{id}
+    </select>
+
+    <!--列表-->
+    <select id="findAllSplit" parameterType="java.util.Map" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM `t_feedback`
+        <where>
+            <if test="searchColumn != null and searchColumn != '' and keyword != null and keyword != ''">
+                ${searchColumn} LIKE CONCAT('%',#{keyword},'%')  AND
+            </if>
+            1=1
+        </where>
+        ORDER BY id ASC
+        <if test="startIndex != null and pageSize != null">
+            LIMIT #{startIndex},#{pageSize};
+        </if>
+    </select>
+    <!--数量-->
+    <select id="getAllCount" parameterType="java.util.Map" resultType="Integer">
+        SELECT COUNT(*) FROM `t_feedback`
+        <where>
+            <if test="searchColumn != null and searchColumn != '' and keyword != null and keyword != ''">
+                ${searchColumn} LIKE CONCAT('%',#{keyword},'%')  AND
+            </if>
+            1=1
+        </where>
+    </select>
+</mapper>

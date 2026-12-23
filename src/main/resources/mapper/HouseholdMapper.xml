@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.demo.dao.HouseholdMapper">
+
+    <resultMap id="BaseResultMap" type="com.demo.vo.Household" >
+            <result column="id" property="id" />
+            <result column="household_name" property="householdName" />
+            <result column="household_sex" property="householdSex" />
+            <result column="household_phone" property="householdPhone" />
+            <result column="household_area" property="householdArea" />
+            <result column="household_houseno" property="householdHouseno" />
+            <result column="household_unit" property="householdUnit" />
+            <result column="household_style" property="householdStyle" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        `id`,`household_name`,`household_sex`,`household_phone`,`household_area`,`household_houseno`,`household_unit`,`household_style`
+    </sql>
+
+    <!--新增-->
+    <insert id="doCreate" useGeneratedKeys="true" keyColumn="id" keyProperty="id" parameterType="com.demo.vo.Household">
+        INSERT INTO `t_household`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                    <if test ='id != null'>`id`,</if>
+                    <if test ='householdName != null'>`household_name`,</if>
+                    <if test ='householdSex != null'>`household_sex`,</if>
+                    <if test ='householdPhone != null'>`household_phone`,</if>
+                    <if test ='householdArea != null'>`household_area`,</if>
+                    <if test ='householdHouseno != null'>`household_houseno`,</if>
+                    <if test ='householdUnit != null'>`household_unit`,</if>
+                    <if test ='householdStyle != null'>`household_style`</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                    <if test ='id != null'>#{id},</if>
+                    <if test ='householdName != null'>#{householdName},</if>
+                    <if test ='householdSex != null'>#{householdSex},</if>
+                    <if test ='householdPhone != null'>#{householdPhone},</if>
+                    <if test ='householdArea != null'>#{householdArea},</if>
+                    <if test ='householdHouseno != null'>#{householdHouseno},</if>
+                    <if test ='householdUnit != null'>#{householdUnit},</if>
+                    <if test ='householdStyle != null'>#{householdStyle}</if>
+        </trim>
+    </insert>
+
+    <!--批量删除-->
+    <delete id="doRemoveBatch" parameterType="java.util.Collection">
+        DELETE FROM `t_household` WHERE `id` IN
+        <foreach collection="list" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--修改-->
+    <update id="doUpdate" parameterType="com.demo.vo.Household">
+        UPDATE `t_household`
+        <set>
+                <if test ='id != null'>`id` = #{id},</if>
+                <if test ='householdName != null'>`household_name` = #{householdName},</if>
+                <if test ='householdSex != null'>`household_sex` = #{householdSex},</if>
+                <if test ='householdPhone != null'>`household_phone` = #{householdPhone},</if>
+                <if test ='householdArea != null'>`household_area` = #{householdArea},</if>
+                <if test ='householdHouseno != null'>`household_houseno` = #{householdHouseno},</if>
+                <if test ='householdUnit != null'>`household_unit` = #{householdUnit},</if>
+                <if test ='householdStyle != null'>`household_style` = #{householdStyle}</if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <!--获取-->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM `t_household` WHERE `id` = #{id}
+    </select>
+
+    <!--列表-->
+    <select id="findAllSplit" parameterType="java.util.Map" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM `t_household`
+        <where>
+            <if test="searchColumn != null and searchColumn != '' and keyword != null and keyword != ''">
+                ${searchColumn} LIKE CONCAT('%',#{keyword},'%')  AND
+            </if>
+            1=1
+        </where>
+        ORDER BY id ASC
+        <if test="startIndex != null and pageSize != null">
+            LIMIT #{startIndex},#{pageSize};
+        </if>
+    </select>
+    <!--数量-->
+    <select id="getAllCount" parameterType="java.util.Map" resultType="Integer">
+        SELECT COUNT(*) FROM `t_household`
+        <where>
+            <if test="searchColumn != null and searchColumn != '' and keyword != null and keyword != ''">
+                ${searchColumn} LIKE CONCAT('%',#{keyword},'%')  AND
+            </if>
+            1=1
+        </where>
+    </select>
+</mapper>
